@@ -65,10 +65,9 @@ def _get_esgf(activity_id, table_id, variable_id, experiment_id,
 
     ds = xr.open_mfdataset(ff, combine='nested', concat_dim='time')
 
-    try:
-        ds['time'] = np.sort(ds['time'].values)
-    except Exception:
-        pass
+    # sort the data together with their time labels: stores/files are not
+    # guaranteed to be in chronological order
+    ds = ds.sortby('time')
 
     return ds
 
@@ -97,10 +96,9 @@ def _get_cmip(activity_id, table_id, variable_id, experiment_id, instituion_id, 
     mapper = gcs.get_mapper(zstore)
     # open it using xarray and zarr
     ds = xr.open_zarr(mapper, consolidated=True)
-    try:
-        ds['time'] = np.sort(ds['time'].values)
-    except Exception:
-        pass
+    # sort the data together with their time labels: stores/files are not
+    # guaranteed to be in chronological order
+    ds = ds.sortby('time')
 
     return ds
 
